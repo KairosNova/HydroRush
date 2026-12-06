@@ -219,7 +219,7 @@ MonoBehaviour:
   loseRange: 12
   moveSpeed: 1.5
   stopDistance: 1
-  debugLog: 1
+  debugLog: 0
 --- !u!114 &-445298029550734987
 MonoBehaviour:
   m_ObjectHideFlags: 0

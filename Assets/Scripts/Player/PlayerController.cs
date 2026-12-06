@@ -98,6 +98,12 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // The game is frozen (end screen): nothing can move, aim or shoot
+        if (Time.timeScale == 0f)
+        {
+            return;
+        }
+
         // A dead Aqua cannot move, aim or shoot
         if (health != null && health.IsDead)
         {

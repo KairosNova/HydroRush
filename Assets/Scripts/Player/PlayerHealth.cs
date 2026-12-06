@@ -23,6 +23,9 @@ public class PlayerHealth : MonoBehaviour
     /// <summary>Raised every time the health changes. The value is 0 - 1.</summary>
     public static event Action<float> onHealthPercentageChanged;
 
+    // NOTE: raised once when Aqua dies. GameManager listens to it to show the defeat screen.
+    public static event Action onPlayerDied;
+
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
     public bool IsDead => currentHealth <= 0f;
@@ -97,6 +100,7 @@ public class PlayerHealth : MonoBehaviour
         //logic for the dead of the player
         Debug.Log(gameObject.name + " died");
         onDeath?.Invoke();                       // plays the Die animation (PlayerController.PlayDeathAnimation)
+        onPlayerDied?.Invoke();                  // tells the GameManager (defeat)
         Destroy(gameObject, disappearDelay);     // disappears once the animation has finished
 
     }

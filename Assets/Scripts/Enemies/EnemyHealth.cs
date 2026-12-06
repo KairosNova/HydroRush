@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -25,6 +26,13 @@ public class EnemyHealth : MonoBehaviour
 
     private Animator animator;
     private int currentHealth;
+    private bool isCounted;   // makes sure each enemy is subtracted from AliveCount only once
+
+    // NOTE: how many enemies are alive right now. GameManager uses it for the victory check.
+    public static int AliveCount { get; private set; }
+
+    // NOTE: raised every time an enemy dies. GameManager listens to it.
+    public static event Action onEnemyDied;
 
     public int CurrentHealth => currentHealth;
     public bool IsDead => currentHealth <= 0;
@@ -34,6 +42,31 @@ public class EnemyHealth : MonoBehaviour
         // get the components to been use each time the game is awaken
         animator = GetComponent<Animator>();
         currentHealth = maxHealth;
+    }
+
+    // Static values can survive between Play sessions (when Domain Reload is off), so always start from zero
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        AliveCount = 0;
+        onEnemyDied = null;
+    }
+
+    // An enemy is counted while it exists in the scene
+    private void OnEnable()
+    {
+        AliveCount++;
+        isCounted = true;
+    }
+
+    // Safety net: an enemy removed without dying (for example a scene change) is subtracted here
+    private void OnDisable()
+    {
+        if (isCounted)
+        {
+            AliveCount--;
+            isCounted = false;
+        }
     }
 
     public void TakeDamage(int damage)
@@ -67,6 +100,14 @@ public class EnemyHealth : MonoBehaviour
             body.linearVelocity = Vector2.zero;
             body.simulated = false;
         }
+
+        // This enemy is no longer alive: update the count and tell the GameManager (victory check)
+        if (isCounted)
+        {
+            AliveCount--;
+            isCounted = false;
+        }
+        onEnemyDied?.Invoke();
 
         onDeath?.Invoke();
         Destroy(gameObject, disappearDelay);

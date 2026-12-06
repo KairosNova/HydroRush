@@ -57,6 +57,10 @@ public class EnemySpawner : MonoBehaviour
 
         // 3. all slimes dead: the big slime appears in the center
         Instantiate(bigSlimePrefab, Vector3.zero, Quaternion.identity);
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.MarkAllEnemiesSpawned();
+        }
     }
 
     private void Update()
