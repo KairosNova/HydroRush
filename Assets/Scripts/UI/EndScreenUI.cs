@@ -13,17 +13,10 @@ public class EndScreenUI : MonoBehaviour
 {
     [Header("UI")]
     [SerializeField] private GameObject panel;
-    [SerializeField] private TMP_Text titleText;
-    [SerializeField] private TMP_Text messageText;
-    [Tooltip("The button that gets focus first (Retry).")]
-    [SerializeField] private GameObject firstSelectedButton;
+    [SerializeField] private GameObject victoryImage;// shown when the player wins
+    [SerializeField] private GameObject defeatImage;// shown when the player loses
 
-    // NOTE: write your own texts here. Keep them short.
-    [Header("Texts")]
-    [SerializeField] private string victoryTitle = "VICTORIA";
-    [SerializeField, TextArea] private string victoryMessage = "Purificaste la zona. El agua vuelve a estar limpia.";
-    [SerializeField] private string defeatTitle = "FIN DEL JUEGO";
-    [SerializeField, TextArea] private string defeatMessage = "La contaminación te alcanzó. Inténtalo de nuevo.";
+
 
     // NOTE: optional. Assign a short sound for each result when you have them.
     [Header("Sounds")]
@@ -39,8 +32,8 @@ public class EndScreenUI : MonoBehaviour
     {
         bool won = result == GameManager.GameState.Won;
 
-        titleText.text = won ? victoryTitle : defeatTitle;
-        messageText.text = won ? victoryMessage : defeatMessage;
+        victoryImage.SetActive(won);
+        defeatImage.SetActive(!won);
         panel.SetActive(true);
 
         AudioClip clip = won ? victorySound : defeatSound;
@@ -49,11 +42,6 @@ public class EndScreenUI : MonoBehaviour
             AudioManager.Instance.PlaySfx(clip);
         }
 
-        // Keyboard and gamepad users can press Enter right away
-        if (EventSystem.current != null)
-        {
-            EventSystem.current.SetSelectedGameObject(null);
-            EventSystem.current.SetSelectedGameObject(firstSelectedButton);
-        }
+        
     }
 }
